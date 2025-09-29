@@ -51,7 +51,7 @@ group :development, :test do
 end
 
 
-group :development, :test do
+group do
   gem 'rspec-rails'
   gem 'rswag'
   gem 'rswag-ui'

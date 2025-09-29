@@ -45,8 +45,8 @@ services:
       - swagger_data:/app/swagger
     command: >
       sh -c "
+        bundle install &&
         bundle exec rails db:prepare &&
-        bundle exec rails rswag:specs:swaggerize &&
         bundle exec rails server -b 0.0.0.0"
     stdin_open: true
     tty: true
