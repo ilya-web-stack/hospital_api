@@ -1,0 +1,13 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  patient: MyString
+  references: MyString
+  doctor: MyString
+  references: MyString
+
+two:
+  patient: MyString
+  references: MyString
+  doctor: MyString
+  references: MyString

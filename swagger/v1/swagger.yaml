@@ -1,0 +1,618 @@
+---
+openapi: 3.0.1
+info:
+  title: Hospital API
+  version: v1
+  description: API для управления пациентами и врачами в медицинской системе
+servers:
+- url: http://{defaultHost}
+  variables:
+    defaultHost:
+      default: localhost:3000
+components:
+  schemas:
+    patient:
+      type: object
+      properties:
+        id:
+          type: integer
+        first_name:
+          type: string
+        last_name:
+          type: string
+        middle_name:
+          type: string
+          nullable: true
+        birthday:
+          type: string
+          format: date
+        gender:
+          type: string
+        weight:
+          type: number
+          nullable: true
+        height:
+          type: number
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    doctor:
+      type: object
+      properties:
+        id:
+          type: integer
+        first_name:
+          type: string
+        last_name:
+          type: string
+        middle_name:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    error:
+      type: object
+      properties:
+        error:
+          type: string
+paths:
+  "/doctors":
+    get:
+      summary: Получить список врачей
+      tags:
+      - Врачи
+      parameters:
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: список врачей получен
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  doctors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        first_name:
+                          type: string
+                        last_name:
+                          type: string
+                        middle_name:
+                          type:
+                          - string
+                          -
+    post:
+      summary: Создать врача
+      tags:
+      - Врачи
+      parameters: []
+      responses:
+        '201':
+          description: врач создан
+        '422':
+          description: неверные данные
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                first_name:
+                  type: string
+                last_name:
+                  type: string
+                middle_name:
+                  type:
+                  - string
+                  -
+              required:
+              - first_name
+              - last_name
+  "/doctors/{id}":
+    get:
+      summary: Получить врача по ID
+      tags:
+      - Врачи
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: врач найден
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  first_name:
+                    type: string
+                  last_name:
+                    type: string
+                  middle_name:
+                    type:
+                    - string
+                    -
+                  patients:
+                    type: array
+                    items:
+                      type: object
+        '404':
+          description: врач не найден
+    put:
+      summary: Обновить врача
+      tags:
+      - Врачи
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: врач обновлен
+        '422':
+          description: неверные данные
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                first_name:
+                  type: string
+                last_name:
+                  type: string
+                middle_name:
+                  type:
+                  - string
+                  -
+    delete:
+      summary: Удалить врача
+      tags:
+      - Врачи
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '204':
+          description: врач удален
+  "/patients":
+    get:
+      summary: Получить список пациентов
+      tags:
+      - Пациенты
+      parameters:
+      - name: search
+        in: query
+        required: false
+        description: Поиск по имени
+        schema:
+          type: string
+      - name: gender
+        in: query
+        required: false
+        description: Фильтр по полу
+        schema:
+          type: string
+      - name: start_age
+        in: query
+        required: false
+        description: Минимальный возраст
+        schema:
+          type: integer
+      - name: end_age
+        in: query
+        required: false
+        description: Максимальный возраст
+        schema:
+          type: integer
+      - name: limit
+        in: query
+        required: false
+        description: Лимит записей (по умолчанию 10)
+        schema:
+          type: integer
+      - name: offset
+        in: query
+        required: false
+        description: Смещение (по умолчанию 0)
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: список пациентов получен
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  patients:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        first_name:
+                          type: string
+                        last_name:
+                          type: string
+                        middle_name:
+                          type:
+                          - string
+                          - 'null'
+                        birthday:
+                          type: string
+                          format: date
+                        gender:
+                          type: string
+                          enum:
+                          - Мужской
+                          - Женский
+                        weight:
+                          type: integer
+                        height:
+                          type: integer
+                        doctors:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              id:
+                                type: integer
+                              first_name:
+                                type: string
+                              last_name:
+                                type: string
+                      required:
+                      - id
+                      - first_name
+                      - last_name
+                      - birthday
+                      - gender
+                      - weight
+                      - height
+    post:
+      summary: Создать пациента
+      tags:
+      - Пациенты
+      parameters: []
+      responses:
+        '201':
+          description: пациент создан
+        '422':
+          description: неверные данные
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                first_name:
+                  type: string
+                last_name:
+                  type: string
+                middle_name:
+                  type:
+                  - string
+                  - 'null'
+                birthday:
+                  type: string
+                  format: date
+                gender:
+                  type: string
+                  enum:
+                  - Мужской
+                  - Женский
+                weight:
+                  type: integer
+                height:
+                  type: integer
+                doctor_id:
+                  type: integer
+              required:
+              - first_name
+              - last_name
+              - birthday
+              - gender
+              - weight
+              - height
+  "/patients/{id}":
+    get:
+      summary: Получить пациента по ID
+      tags:
+      - Пациенты
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: пациент найден
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  first_name:
+                    type: string
+                  last_name:
+                    type: string
+                  middle_name:
+                    type:
+                    - string
+                    - 'null'
+                  birthday:
+                    type: string
+                    format: date
+                  gender:
+                    type: string
+                    enum:
+                    - Мужской
+                    - Женский
+                  weight:
+                    type: integer
+                  height:
+                    type: integer
+                  doctors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        first_name:
+                          type: string
+                        last_name:
+                          type: string
+                required:
+                - id
+                - first_name
+                - last_name
+                - birthday
+                - gender
+                - weight
+                - height
+        '404':
+          description: пациент не найден
+    put:
+      summary: Обновить пациента
+      tags:
+      - Пациенты
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: пациент обновлен
+        '422':
+          description: неверные данные
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                first_name:
+                  type: string
+                last_name:
+                  type: string
+                middle_name:
+                  type:
+                  - string
+                  - 'null'
+                birthday:
+                  type: string
+                  format: date
+                gender:
+                  type: string
+                  enum:
+                  - Мужской
+                  - Женский
+                weight:
+                  type: integer
+                height:
+                  type: integer
+                doctor_id:
+                  type: integer
+    delete:
+      summary: Удалить пациента
+      tags:
+      - Пациенты
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '204':
+          description: пациент удален
+        '404':
+          description: пациент не найден
+  "/patients/{id}/bmr":
+    get:
+      summary: Рассчитать BMR пациента
+      tags:
+      - BMR
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: formula_name
+        in: query
+        required: false
+        description: Название формулы
+        schema:
+          type: string
+      responses:
+        '200':
+          description: BMR рассчитан без указания формулы
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  bmr:
+                    type: number
+        '422':
+          description: ошибка расчета BMR - неверная формула
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+        '404':
+          description: пациент не найден
+  "/patients/{id}/bmr/history":
+    get:
+      summary: Получить историю BMR пациента
+      tags:
+      - BMR
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: история BMR пуста
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    bmr:
+                      type: number
+                    patient_id:
+                      type: integer
+                    created_at:
+                      type: string
+                      format: date-time
+                    updated_at:
+                      type: string
+                      format: date-time
+  "/patients/{id}/assign_doctor":
+    post:
+      summary: Назначить врача пациенту
+      tags:
+      - Пациенты
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: doctor_id
+        in: query
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: врач назначен
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+        '404':
+          description: пациент или врач не найден
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+        '422':
+          description: ошибка назначения врача
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      type: string
+  "/patients/{id}/remove_doctor/{doctor_id}":
+    delete:
+      summary: Удалить врача у пациента
+      tags:
+      - Пациенты
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: doctor_id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: врач удален
+        '404':
+          description: связь не найдена

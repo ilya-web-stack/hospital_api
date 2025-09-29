@@ -1,0 +1,16 @@
+.git
+.gitignore
+node_modules
+tmp/
+log/
+storage/
+.DS_Store
+.coverage
+*.swp
+*.swo
+.env
+spec/
+!spec/requests/
+!spec/swagger_helper.rb
+!spec/rails_helper.rb
+!spec/spec_helper.rb

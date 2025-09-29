@@ -1,0 +1,58 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:18.0
+    environment:
+      POSTGRES_DB: app_production
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      RAILS_ENV: production
+      DATABASE_URL: postgresql://postgres:password@db:5432/app_production
+      REDIS_URL: redis://redis:6379/0
+      RSWAGGER_HOST: localhost:3000
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE:-your_secret_key_base_here}
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app
+      - bundle_data:/usr/local/bundle
+      - swagger_data:/app/swagger
+    command: >
+      sh -c "
+        bundle exec rails db:prepare &&
+        bundle exec rails rswag:specs:swaggerize &&
+        bundle exec rails server -b 0.0.0.0"
+    stdin_open: true
+    tty: true
+
+volumes:
+  postgres_data:
+  redis_data:
+  bundle_data:
+  swagger_data:
